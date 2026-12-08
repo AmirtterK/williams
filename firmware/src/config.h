@@ -1,0 +1,83 @@
+#pragma once
+// ============================================================================
+//  config.h  -  every pin and tuning number of the tank lives here.
+//  Pin map matches the final Cirkit Designer schematic (Arduino Nano).
+// ============================================================================
+#include <Arduino.h>
+
+// ---------------------------------------------------------------- Bluetooth
+// HC-05 data baud rate. Factory default is 9600.
+// The OLD firmware halved the CPU clock after Serial.begin(9600), which really
+// ran the port at ~4800 baud. If the app connects but the tank does not react,
+// your HC-05 may have been configured for 4800 -> change this to 4800.
+#define BT_BAUD 9600UL
+
+// ---------------------------------------------------------------------- Pins
+// L293D motor driver. Both enable pins (EN1,2 / EN3,4) are wired to 5 V, so
+// speed and direction come from PWM on the four input pins only.
+#define PIN_L_IN1 3  // L293D 1A  (PWM)  left motor  forward
+#define PIN_L_IN2 11 // L293D 2A  (PWM)  left motor  backward
+#define PIN_R_IN1 5  // L293D 3A  (PWM)  right motor forward
+#define PIN_R_IN2 6  // L293D 4A  (PWM)  right motor backward
+
+#define PIN_TRIG 2   // HC-SR04 trigger
+#define PIN_ECHO 7   // HC-SR04 echo
+#define PIN_BUZZER 8 // active buzzer (+ to D8, - to GND)
+// OLED (SH1106, I2C 0x3C): SDA = A4, SCL = A5   (fixed by the hardware)
+// HC-05: TXD -> D0 (RX), RXD -> D1 (TX)  (unplug while uploading code!)
+
+// -------------------------------------------------------------------- Motors
+#define MIN_PWM 90          // lowest PWM that still moves the tank (raise if it hums/stalls)
+#define INVERT_LEFT false   // set true if the left track runs the wrong way
+#define INVERT_RIGHT false  // set true if the right track runs the wrong way
+
+// ------------------------------------------------------------------ Failsafe
+#define LINK_TIMEOUT_MS 400       // manual: no drive packet for this long -> stop
+#define AUTO_LINK_TIMEOUT_MS 2000 // auto / RL: phone silent for this long -> stop + manual
+
+// ---------------------------------------------------------- Ultrasonic sensor
+#define PING_INTERVAL_MS 60   // time between two pings (HC-SR04 needs >= 50 ms)
+#define ECHO_TIMEOUT_US 12000UL // ~2 m. Longer = more blocking time per ping
+#define MAX_CM 200            // anything farther counts as "clear"
+#define NOECHO 0xFFFF         // distance value meaning "no echo received"
+
+// --------------------------------------------------------------- Safety layer
+// Forward speed limit by distance ahead (applies to EVERY mode):
+//   d >= SLOW_CM  : no limit
+//   STOP_CM..SLOW : limit ramps down linearly
+//   d <= STOP_CM  : forward blocked (turning in place and reversing still work)
+// Measure your real stopping distance at full speed and set STOP_CM above it.
+#define STOP_CM 25
+#define SLOW_CM 80
+#define RESUME_MARGIN_CM 5    // after a stop, distance must exceed STOP_CM + this
+#define NOECHO_CAP_PCT 60     // no echo can also mean a soft/angled obstacle -> cap speed
+#define REVERSE_MAX_PCT 50    // nothing looks backwards, so reverse is slow
+#define SENSOR_STALE_MS 600   // sensor loop stalled -> forward blocked
+
+// ----------------------------------------------------------------- Auto mode
+#define AUTO_SPEED_PCT 55
+#define TURN_TRIGGER_CM 35    // obstacle this close -> stop, scan 360 degrees, drive the most open way
+#define BRAKE_MS 250
+#define STUCK_RETRY_MS 5000   // boxed in on every side: sleep, wait, then try again
+
+// ------------------------------------------------------------------ 360 scan
+// The sensor is fixed, so the whole tank spins in small steps and measures after
+// each one. There is no gyro, so turns are TIMED. Calibrate TURN_TENTHS_DEFAULT:
+// send  R,360  and watch. Less than a full circle -> raise it, more -> lower it.
+// C,<n> from the app saves the number in EEPROM and overrides this default.
+#define SCAN_STEP_DEG 30       // must divide 360 evenly (30 -> 12 readings)
+#define SCAN_N (360 / SCAN_STEP_DEG)
+#define SCAN_SPEED_PCT 55      // in-place rotation speed (lower = slower, more accurate)
+#define SCAN_SETTLE_MS 150     // minimum pause after a turn (3 fresh pings are also required)
+#define SCAN_MIN_BEST_CM 40    // auto: even the best direction is closer than this -> boxed in
+#define TURN_TENTHS_DEFAULT 80 // 0.1 ms of rotation time per degree (80 = 8.0 ms per degree)
+
+// ------------------------------------------------------------------ Telemetry
+#define TELEMETRY_MS 100
+
+// ---------------------------------------------------------------------- Eyes
+#define EYES_IDLE_BLINK true
+#define EYE_BLINK_MIN_MS 3000
+#define EYE_BLINK_MAX_MS 7000
+#define EYE_SLEEP_AFTER_MS 10000UL // eyes fall asleep (droop + floating zzz) after this much inactivity (0 = never)
+                                   // activity = a drive command, an emote, a mode change, the horn, or auto mode driving

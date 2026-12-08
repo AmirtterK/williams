@@ -1,5 +1,5 @@
 // ============================================================================
-//  Arduino-Tank "Williams"
+//  Williams firmware
 //
 //  Hardware : Arduino Nano, HC-05, L293D + 2 tracks, HC-SR04 (fixed, front),
 //             SH1106 OLED eyes, active buzzer

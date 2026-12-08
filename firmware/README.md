@@ -1,4 +1,4 @@
-# Arduino-Tank: Williams
+# Williams: firmware
 
 A simple Arduino tank running on 4 motors combined with oled display to show eyes using [Inteller Eyes Liberary](https://github.com/intellar/oled_eye_display)
 

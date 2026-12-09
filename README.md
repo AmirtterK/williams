@@ -11,7 +11,7 @@ A Bluetooth-controlled tank robot: Arduino Nano firmware plus a Flutter phone ap
 Download `Williams.apk` from the [latest release](https://github.com/AmirtterK/williams/releases/latest) and install it on an Android phone.
 
 ## Hardware
-HC-05 on D0/D1, HC-SR04 on D2/D7, L293D on D3/D5/D6/D11, active buzzer on D8, SSD1306 OLED on A4/A5.
+HC-05 on D0/D1, HC-SR04 plugged straight into the D2-D5 columns (D2 = VCC, D3 = TRIG, D4 = ECHO, D5 = GND), L293D on D6/D9/D10/D11, active buzzer on D8, SSD1306 OLED on A4/A5.
 The wiring diagram is in [`firmware/circuit/`](firmware/circuit): `williams-circuit.ckt` (Cirkit Designer project) plus PNG exports in plain, landscape and square layouts, each in light, dark and (plain only) transparent versions.
 
 ## Build

@@ -1,7 +1,8 @@
 #pragma once
 // ============================================================================
 //  config.h  -  every pin and tuning number of the tank lives here.
-//  Pin map matches the final Cirkit Designer schematic (Arduino Nano).
+//  Pin map (Arduino Nano). The Cirkit schematic in firmware/circuit predates the
+//  HC-SR04 move to D2..D5 and the L293D inputs moving to D9/D10.
 // ============================================================================
 #include <Arduino.h>
 
@@ -15,13 +16,18 @@
 // ---------------------------------------------------------------------- Pins
 // L293D motor driver. Both enable pins (EN1,2 / EN3,4) are wired to 5 V, so
 // speed and direction come from PWM on the four input pins only.
-#define PIN_L_IN1 3  // L293D 1A  (PWM)  left motor  forward
+#define PIN_L_IN1 9  // L293D 1A  (PWM)  left motor  forward
 #define PIN_L_IN2 11 // L293D 2A  (PWM)  left motor  backward
-#define PIN_R_IN1 5  // L293D 3A  (PWM)  right motor forward
+#define PIN_R_IN1 10 // L293D 3A  (PWM)  right motor forward
 #define PIN_R_IN2 6  // L293D 4A  (PWM)  right motor backward
 
-#define PIN_TRIG 2   // HC-SR04 trigger
-#define PIN_ECHO 7   // HC-SR04 echo
+// HC-SR04 plugs straight into the breadboard columns of D2..D5 (no wires):
+// D2 and D5 are driven as its power pins, the sensor draws only ~15 mA.
+// Facing the front, left to right the sensor pins are VCC, TRIG, ECHO, GND.
+#define PIN_US_VCC 2  // HC-SR04 VCC  (driven HIGH)
+#define PIN_TRIG 3    // HC-SR04 trigger
+#define PIN_ECHO 4    // HC-SR04 echo
+#define PIN_US_GND 5  // HC-SR04 GND  (driven LOW)
 #define PIN_BUZZER 8 // active buzzer (+ to D8, - to GND)
 // OLED (SH1106, I2C 0x3C): SDA = A4, SCL = A5   (fixed by the hardware)
 // HC-05: TXD -> D0 (RX), RXD -> D1 (TX)  (unplug while uploading code!)

@@ -17,6 +17,11 @@ static uint16_t us_ping_count = 0; // increments on every new reading (for auto 
 
 void us_begin()
 {
+    // the sensor is powered from two pins: ground first, then supply
+    pinMode(PIN_US_GND, OUTPUT);
+    digitalWrite(PIN_US_GND, LOW);
+    pinMode(PIN_US_VCC, OUTPUT);
+    digitalWrite(PIN_US_VCC, HIGH);
     pinMode(PIN_TRIG, OUTPUT);
     pinMode(PIN_ECHO, INPUT);
     digitalWrite(PIN_TRIG, LOW);

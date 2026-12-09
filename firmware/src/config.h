@@ -16,9 +16,9 @@
 // ---------------------------------------------------------------------- Pins
 // L293D motor driver. Both enable pins (EN1,2 / EN3,4) are wired to 5 V, so
 // speed and direction come from PWM on the four input pins only.
-#define PIN_L_IN1 9  // L293D 1A  (PWM)  left motor  forward
+#define PIN_L_IN1 10 // L293D 1A  (PWM)  left motor  forward
 #define PIN_L_IN2 11 // L293D 2A  (PWM)  left motor  backward
-#define PIN_R_IN1 10 // L293D 3A  (PWM)  right motor forward
+#define PIN_R_IN1 9  // L293D 3A  (PWM)  right motor forward
 #define PIN_R_IN2 6  // L293D 4A  (PWM)  right motor backward
 
 // HC-SR04 plugs straight into the breadboard columns of D2..D5 (no wires):

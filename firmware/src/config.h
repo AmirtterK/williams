@@ -1,8 +1,7 @@
 #pragma once
 // ============================================================================
 //  config.h  -  every pin and tuning number of the tank lives here.
-//  Pin map (Arduino Nano). The Cirkit schematic in firmware/circuit predates the
-//  HC-SR04 move to D2..D5 and the L293D inputs moving to D9/D10.
+//  Pin map matches the Cirkit Designer schematic in firmware/circuit (Arduino Nano).
 // ============================================================================
 #include <Arduino.h>
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../core/motion.dart';
@@ -63,6 +65,9 @@ class ButtonFace extends StatelessWidget {
 }
 
 /// Tap button. Fills the space it is given.
+///
+/// [fireOnDown] runs [onTap] the moment the finger touches (not when it lifts)
+/// and can't be cancelled by a drifting thumb: use it for Stop.
 class PanelButton extends StatefulWidget {
   const PanelButton({
     super.key,
@@ -72,6 +77,7 @@ class PanelButton extends StatefulWidget {
     this.enabled = true,
     this.compact = false,
     this.selected = false,
+    this.fireOnDown = false,
   });
 
   final IconData icon;
@@ -80,6 +86,7 @@ class PanelButton extends StatefulWidget {
   final bool enabled;
   final bool compact;
   final bool selected;
+  final bool fireOnDown;
 
   @override
   State<PanelButton> createState() => _PanelButtonState();
@@ -94,6 +101,29 @@ class _PanelButtonState extends State<PanelButton> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.fireOnDown) {
+      return Opacity(
+        opacity: widget.enabled ? 1 : 0.35,
+        child: IgnorePointer(
+          ignoring: !widget.enabled,
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (_) {
+              _set(true);
+              widget.onTap();
+            },
+            onPointerUp: (_) => _set(false),
+            onPointerCancel: (_) => _set(false),
+            child: ButtonFace(
+              icon: widget.icon,
+              label: widget.label,
+              compact: widget.compact,
+              inverted: _down || widget.selected,
+            ),
+          ),
+        ),
+      );
+    }
     return Opacity(
       opacity: widget.enabled ? 1 : 0.35,
       child: GestureDetector(
@@ -118,7 +148,14 @@ class _PanelButtonState extends State<PanelButton> {
 }
 
 /// Hold button: [onChanged] gets true on touch down and false on release.
-/// Pointer events (not taps), so it reacts instantly and releases reliably.
+///
+/// Default: raw pointer events (not taps), so it reacts instantly and releases
+/// reliably. [scrollSafe] is for buttons that sit inside a scrolling row: it
+/// uses tap gestures instead, so dragging the row to scroll cancels the press
+/// (release) rather than leaving the button held. It starts ~0.1 s after touch.
+///
+/// A button that is removed from the screen while held (a mode switch, a tab
+/// change) always sends its release, so nothing can stay stuck on.
 class HoldButton extends StatefulWidget {
   const HoldButton({
     super.key,
@@ -127,6 +164,7 @@ class HoldButton extends StatefulWidget {
     required this.onChanged,
     this.compact = false,
     this.enabled = true,
+    this.scrollSafe = false,
   });
 
   final IconData icon;
@@ -134,6 +172,7 @@ class HoldButton extends StatefulWidget {
   final ValueChanged<bool> onChanged;
   final bool compact;
   final bool enabled;
+  final bool scrollSafe;
 
   @override
   State<HoldButton> createState() => _HoldButtonState();
@@ -149,23 +188,102 @@ class _HoldButtonState extends State<HoldButton> {
   }
 
   @override
+  void dispose() {
+    if (_held) {
+      // can't notify listeners while the tree is being torn down: do it right after
+      final cb = widget.onChanged;
+      scheduleMicrotask(() => cb(false));
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final face = ButtonFace(
+      icon: widget.icon,
+      label: widget.label,
+      compact: widget.compact,
+      inverted: _held,
+    );
     return Opacity(
       opacity: widget.enabled ? 1 : 0.35,
       child: IgnorePointer(
         ignoring: !widget.enabled,
-        child: Listener(
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: (_) => _set(true),
-          onPointerUp: (_) => _set(false),
-          onPointerCancel: (_) => _set(false),
-          child: ButtonFace(
-            icon: widget.icon,
-            label: widget.label,
-            compact: widget.compact,
-            inverted: _held,
-          ),
+        child: widget.scrollSafe
+            ? GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (_) => _set(true),
+                onTapUp: (_) => _set(false),
+                onTapCancel: () => _set(false),
+                child: face,
+              )
+            : Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (_) => _set(true),
+                onPointerUp: (_) => _set(false),
+                onPointerCancel: (_) => _set(false),
+                child: face,
+              ),
+      ),
+    );
+  }
+}
+
+/// Fills the space it is given, and scrolls when the content is taller.
+///
+/// The child may use Spacer / Expanded: it gets at least the available height.
+class FillScroll extends StatelessWidget {
+  const FillScroll({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight),
+          child: IntrinsicHeight(child: child),
         ),
+      ),
+    );
+  }
+}
+
+/// A column of buttons that share the height equally (like Expanded) but never
+/// get smaller than [minChild]: on a short screen the column scrolls instead
+/// of overflowing. An optional [header] sits on top.
+class ButtonStack extends StatelessWidget {
+  const ButtonStack({
+    super.key,
+    required this.children,
+    this.header,
+    this.gap = 8,
+    this.minChild = 52,
+  });
+
+  final List<Widget> children;
+  final Widget? header;
+  final double gap;
+  final double minChild;
+
+  @override
+  Widget build(BuildContext context) {
+    return FillScroll(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (header != null) ...[header!, SizedBox(height: gap)],
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) SizedBox(height: gap),
+            Expanded(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: minChild),
+                child: children[i],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

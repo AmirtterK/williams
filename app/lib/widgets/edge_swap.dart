@@ -114,7 +114,9 @@ class _EdgeSwapState extends State<EdgeSwap>
           final v = _c.value;
           final lv = const Interval(0, 1 - Motion.stagger).transform(v);
           final rv = const Interval(Motion.stagger, 1).transform(v);
-          final locked = _busy || v < 1;
+          // Only block touches while the controls are mostly faded out, so a
+          // half-visible button can't be hit but the new ones are usable sooner.
+          final locked = v < 0.7;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

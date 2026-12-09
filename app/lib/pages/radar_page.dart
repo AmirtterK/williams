@@ -106,21 +106,23 @@ class RadarPageModel extends PageModel {
               border: Border.all(color: context.cs.border),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Radar', style: context.titleStyle),
-                const SizedBox(height: 8),
-                for (final l in lines) ...[
-                  Text(l, style: context.mutedStyle),
-                  const SizedBox(height: 4),
+            child: FillScroll(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Radar', style: context.titleStyle),
+                  const SizedBox(height: 8),
+                  for (final l in lines) ...[
+                    Text(l, style: context.mutedStyle),
+                    const SizedBox(height: 4),
+                  ],
+                  const Spacer(),
+                  Text(
+                    _manual ? 'Tap the radar to turn that way.' : 'Turning works in manual mode only.',
+                    style: context.mutedStyle,
+                  ),
                 ],
-                const Spacer(),
-                Text(
-                  _manual ? 'Tap the radar to turn that way.' : 'Turning works in manual mode only.',
-                  style: context.mutedStyle,
-                ),
-              ],
+              ),
             ),
           );
         },
@@ -145,15 +147,8 @@ class RadarPageModel extends PageModel {
   Widget _stack(List<Widget> children, {Widget? header}) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(6, 8, 10, 8),
-      child: Column(
-        children: [
-          if (header != null) ...[header, const SizedBox(height: 8)],
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(height: 6),
-            Expanded(child: children[i]),
-          ],
-        ],
-      ),
+      // scrolls instead of overflowing on a short screen
+      child: ButtonStack(header: header, gap: 6, children: children),
     );
   }
 

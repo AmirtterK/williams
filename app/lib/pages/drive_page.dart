@@ -75,14 +75,7 @@ class DrivePageModel extends PageModel {
   Widget _panel(List<Widget> children, {required bool leftSide}) {
     return Padding(
       padding: EdgeInsets.fromLTRB(leftSide ? 10 : 6, 8, leftSide ? 6 : 10, 8),
-      child: Column(
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
-            Expanded(child: children[i]),
-          ],
-        ],
-      ),
+      child: ButtonStack(children: children),
     );
   }
 
@@ -110,6 +103,7 @@ class DrivePageModel extends PageModel {
       PanelButton(
         icon: LucideIcons.square,
         label: manual ? 'Stop' : 'Stop auto',
+        fireOnDown: true, // acts the moment you touch it, not when you lift
         onTap: drive.stopAll,
       ),
     ], leftSide: true);
@@ -154,24 +148,26 @@ class DrivePageModel extends PageModel {
               border: Border.all(color: context.cs.border),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(auto ? 'Auto mode' : 'RL mode', style: context.titleStyle),
-                const SizedBox(height: 8),
-                Text(
-                  auto
-                      ? 'The tank drives itself. When blocked it spins 360° and takes the most open way.'
-                      : 'An outside policy sends the drive commands. The phone only keeps the link alive.',
-                  style: context.mutedStyle,
-                ),
-                const Spacer(),
-                if (auto && scan != null && scan.bestAngle != null)
+            child: FillScroll(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(auto ? 'Auto mode' : 'RL mode', style: context.titleStyle),
+                  const SizedBox(height: 8),
                   Text(
-                    'Last best way: ${scan.bestAngle}° left, ${scan.bestCm} cm',
+                    auto
+                        ? 'The tank drives itself. When blocked it spins 360° and takes the most open way.'
+                        : 'An outside policy sends the drive commands. The phone only keeps the link alive.',
                     style: context.mutedStyle,
                   ),
-              ],
+                  const Spacer(),
+                  if (auto && scan != null && scan.bestAngle != null)
+                    Text(
+                      'Last best way: ${scan.bestAngle}° left, ${scan.bestCm} cm',
+                      style: context.mutedStyle,
+                    ),
+                ],
+              ),
             ),
           );
         },
@@ -192,31 +188,40 @@ class DrivePageModel extends PageModel {
       padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
       child: Column(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Seg<RobotMode>(
-                value: drive.mode,
-                items: const [
-                  (RobotMode.manual, 'Manual'),
-                  (RobotMode.auto, 'Auto'),
-                  (RobotMode.rl, 'RL'),
-                ],
-                onChanged: _setMode,
-              ),
-              if (drive.mode == RobotMode.manual) ...[
-                const SizedBox(width: 10),
-                Seg<InputMode>(
-                  value: settings.input,
-                  items: const [
-                    (InputMode.tilt, 'Tilt'),
-                    (InputMode.buttons, 'Pad'),
-                    (InputMode.joystick, 'Stick'),
+          // scrolls sideways on a narrow screen instead of overflowing
+          LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: box.maxWidth),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Seg<RobotMode>(
+                      value: drive.mode,
+                      items: const [
+                        (RobotMode.manual, 'Manual'),
+                        (RobotMode.auto, 'Auto'),
+                        (RobotMode.rl, 'RL'),
+                      ],
+                      onChanged: _setMode,
+                    ),
+                    if (drive.mode == RobotMode.manual) ...[
+                      const SizedBox(width: 10),
+                      Seg<InputMode>(
+                        value: settings.input,
+                        items: const [
+                          (InputMode.tilt, 'Tilt'),
+                          (InputMode.buttons, 'Pad'),
+                          (InputMode.joystick, 'Stick'),
+                        ],
+                        onChanged: (v) => settings.update(() => settings.input = v),
+                      ),
+                    ],
                   ],
-                  onChanged: (v) => settings.update(() => settings.input = v),
                 ),
-              ],
-            ],
+              ),
+            ),
           ),
           Expanded(child: _hud(c)),
           _bottom(c),
@@ -301,22 +306,28 @@ class DrivePageModel extends PageModel {
             child: beepsOpen
                 ? Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final b in kBuzzPatterns)
-                          SizedBox(
-                            height: 38,
-                            child: PanelButton(
-                              compact: true,
-                              icon: b.icon,
-                              label: b.label,
-                              onTap: () => drive.playBuzz(b.index),
+                    // one row that scrolls sideways: the centre never grows taller,
+                    // and every pattern is a hold button (plays while held, loops)
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final b in kBuzzPatterns) ...[
+                            if (b.index > 0) const SizedBox(width: 6),
+                            SizedBox(
+                              height: 38,
+                              width: 116,
+                              child: HoldButton(
+                                compact: true,
+                                scrollSafe: true,
+                                icon: b.icon,
+                                label: b.label,
+                                onChanged: (down) => drive.holdBuzz(b.index, down),
+                              ),
                             ),
-                          ),
-                      ],
+                          ],
+                        ],
+                      ),
                     ),
                   )
                 : const SizedBox.shrink(),
@@ -331,6 +342,7 @@ class DrivePageModel extends PageModel {
                 width: 106,
                 child: HoldButton(
                   compact: true,
+                  scrollSafe: true,
                   icon: LucideIcons.megaphone,
                   label: 'Horn',
                   onChanged: drive.setHorn,

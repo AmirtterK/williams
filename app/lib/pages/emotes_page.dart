@@ -47,22 +47,19 @@ class EmotesPageModel extends PageModel {
   Widget _left(BuildContext c) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
-      child: Column(
+      child: ButtonStack(
+        minChild: 48,
         children: [
-          for (var i = 0; i < _titles.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
-            Expanded(
-              child: PanelButton(
-                icon: _icons[i],
-                label: _titles[i],
-                selected: group == i,
-                onTap: () {
-                  group = i;
-                  notifyListeners();
-                },
-              ),
+          for (var i = 0; i < _titles.length; i++)
+            PanelButton(
+              icon: _icons[i],
+              label: _titles[i],
+              selected: group == i,
+              onTap: () {
+                group = i;
+                notifyListeners();
+              },
             ),
-          ],
         ],
       ),
     );

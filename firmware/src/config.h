@@ -80,6 +80,19 @@
 // ------------------------------------------------------------------ Telemetry
 #define TELEMETRY_MS 100
 
+// -------------------------------------------------------------------- Buzzer
+// The horn and the beep patterns are "hold" sounds: the phone repeats H,1 / B,n
+// about 5x per second while the button is held. If nothing refreshes them for
+// this long, the tank goes quiet by itself (lost release, link drop, app crash).
+#define BUZZER_HOLD_MS 500
+#define BUZZER_LOOP_GAP_MS 250 // silence between two repeats of a held pattern
+
+// ------------------------------------------------------------- Motor ramping
+// Speeding up is limited to this many percent per second (0 -> 100 % in ~0.3 s)
+// so the supply does not sag and the Nano does not brown out. Slowing down,
+// stopping and the safety governor are always instant. 0 = no ramp.
+#define RAMP_PCT_PER_S 350
+
 // ---------------------------------------------------------------------- Eyes
 #define EYES_IDLE_BLINK true
 #define EYE_BLINK_MIN_MS 3000

@@ -95,7 +95,7 @@ void loop()
 
     // 4) the safety governor has the last word
     SafetyOut safe = safety_apply(wantL, wantR);
-    motors_set(safe.left, safe.right);
+    motors_set(safe.left, safe.right, !scan_active()); // timed turns are not ramped (calibration)
 
     // 5) housekeeping
     comms_telemetry(safe);

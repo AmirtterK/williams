@@ -24,6 +24,19 @@ double tiltCurve(
   return degrees < 0 ? -v : v;
 }
 
+/// Dead zone for the on-screen joystick (-1..1).
+///
+/// Inside [zone] the stick reads exactly 0, so a thumb resting near the centre
+/// does not make the tracks twitch (the tank maps any non-zero speed to at
+/// least ~35 % motor power). Outside it the value ramps from 0 to 1, so there is
+/// no jump when leaving the dead zone.
+double stickDeadband(double v, {double zone = 0.10}) {
+  final a = v.abs();
+  if (a <= zone) return 0;
+  final n = ((a - zone) / (1 - zone)).clamp(0.0, 1.0).toDouble();
+  return v < 0 ? -n : n;
+}
+
 /// One tilt axis with hysteresis on the output.
 ///
 /// Below [onAt] the axis stays at 0. Once it has gone above [onAt] it keeps

@@ -18,6 +18,7 @@ class RobotLink extends ChangeNotifier {
   String _rx = '';
   Future<void> _tail = Future<void>.value();
   int _pending = 0;
+  int _stalls = 0; // writes in a row that timed out
 
   String deviceName = '';
   String address = '';
@@ -102,11 +103,35 @@ class RobotLink extends ChangeNotifier {
     _pending++;
     _tail = _tail
         .then<void>((_) async {
+          if (!identical(c, _conn)) return; // link was replaced or dropped meanwhile
           c.output.add(Uint8List.fromList(utf8.encode(line)));
-          await c.output.allSent;
+          // a write that never finishes would block every later one (and make
+          // all drive packets get dropped): give up on it after a moment
+          await c.output.allSent.timeout(const Duration(milliseconds: 1200));
+          _stalls = 0;
         })
-        .catchError((Object _) {})
+        .catchError((Object e) {
+          if (e is TimeoutException && ++_stalls >= 3) _dropStalledLink(c);
+        })
         .whenComplete(() => _pending--);
+  }
+
+  /// Three writes in a row timed out: the Bluetooth link is stuck. Close it so
+  /// the app shows the connect screen instead of silently not sending anything.
+  void _dropStalledLink(BluetoothConnection c) {
+    if (!identical(c, _conn)) return;
+    _conn = null;
+    _keepAlive?.cancel();
+    _keepAlive = null;
+    _sub?.cancel();
+    _sub = null;
+    _stalls = 0;
+    scanRequested = false;
+    lastError = 'Connection stalled';
+    try {
+      c.dispose();
+    } catch (_) {}
+    notifyListeners();
   }
 
   void sendDrive(int left, int right) =>

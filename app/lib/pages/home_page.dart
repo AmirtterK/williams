@@ -139,24 +139,35 @@ class _TopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                link.deviceName.isEmpty ? 'WILLIAMS' : link.deviceName,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.6,
-                  color: cs.foreground,
-                  decoration: TextDecoration.none,
+          // the status line shrinks (and gets an ellipsis) instead of overflowing
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  link.deviceName.isEmpty ? 'WILLIAMS' : link.deviceName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.6,
+                    color: cs.foreground,
+                    decoration: TextDecoration.none,
+                  ),
                 ),
-              ),
-              Text(_status(), style: context.mutedStyle.copyWith(fontSize: 11)),
-            ],
+                Text(
+                  _status(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: false,
+                  style: context.mutedStyle.copyWith(fontSize: 11),
+                ),
+              ],
+            ),
           ),
-          const Spacer(),
+          const SizedBox(width: 8),
           for (var i = 0; i < pages.length; i++) ...[
             if (i > 0) const SizedBox(width: 4),
             _Tab(

@@ -102,7 +102,37 @@ void main() {
     });
   });
 
+  group('stickDeadband', () {
+    test('a thumb near the centre reads exactly zero', () {
+      for (final v in [0.0, 0.03, 0.1, -0.1, -0.05]) {
+        expect(stickDeadband(v), 0, reason: '$v');
+      }
+    });
+
+    test('ramps from zero (no jump) up to full at the rim', () {
+      expect(stickDeadband(0.11).abs(), lessThan(0.02));
+      expect(stickDeadband(1), closeTo(1, 1e-9));
+      expect(stickDeadband(-1), closeTo(-1, 1e-9));
+      expect(stickDeadband(0.55), closeTo(0.5, 1e-9));
+    });
+  });
+
   group('commands', () {
+    test('hold sounds and stop match the firmware protocol', () {
+      expect(Cmd.horn(true), 'H,1\n');
+      expect(Cmd.horn(false), 'H,0\n');
+      expect(Cmd.buzz(5), 'B,5\n');
+      expect(Cmd.silence, 'X\n');
+      expect(Cmd.stop, 'P\n');
+    });
+
+    test('every buzzer pattern exists on the tank (BUZZER_PATTERN_COUNT = 6)', () {
+      expect(kBuzzPatterns.length, 6);
+      for (var i = 0; i < kBuzzPatterns.length; i++) {
+        expect(kBuzzPatterns[i].index, i);
+      }
+    });
+
     test('match the firmware protocol', () {
       expect(Cmd.drive(-40, 55), 'M,-40,55\n');
       expect(Cmd.emote(32), 'E,32\n');

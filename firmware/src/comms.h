@@ -6,8 +6,12 @@
 //    M,<left>,<right>   drive, each -100..100 (%)   (send ~20x per second)
 //    P                  stop everything, back to manual mode
 //    O,<0|1|2>          mode: 0 manual, 1 auto, 2 RL / external policy
-//    H,<1|0>            horn on / off
-//    B,<0..5>           play a buzzer pattern (0 beep, 1 double, 2 triple, 3 long, 4 alarm, 5 SOS)
+//    H,<1|0>            horn on / off. HOLD sound: the phone repeats H,1 ~5x/s while the
+//                       button is held; the horn also stops by itself 0.5 s after the last one
+//    B,<0..5>           HOLD sound: buzzer pattern (0 beep, 1 double, 2 triple, 3 long, 4 alarm,
+//                       5 SOS). Loops while the phone keeps repeating it, silent 0.5 s after the last
+//    X                  silence the buzzer right now
+
 //    E,<0..32>          play an emote (0..8 classic, 9..20 moods, 21..32 fun; see eyes_core.h)
 //    W                  spin 360 degrees and report what is around (not in auto mode)
 //    R,<deg>            rotate by this many degrees, + = left, - = right (not in auto mode)
@@ -110,6 +114,10 @@ static void comms_handle_line(char *s)
         break;
     case 'P':
         robot_set_mode(MODE_MANUAL);
+        buzzer_silence(); // Stop also shuts up a horn / pattern that is somehow still on
+        break;
+    case 'X':
+        buzzer_silence();
         break;
     case 'O':
         if (parse_ints(s, v, 1) == 1 && v[0] >= 0 && v[0] <= 2)
@@ -126,7 +134,7 @@ static void comms_handle_line(char *s)
         if (parse_ints(s, v, 1) == 1 && v[0] >= 0 && v[0] < BUZZER_PATTERN_COUNT)
         {
             eyes_touch();
-            buzzer_pattern((uint8_t)v[0]);
+            buzzer_hold_pattern((uint8_t)v[0]);
         }
         break;
     case 'E':

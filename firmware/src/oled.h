@@ -19,6 +19,13 @@ Adafruit_SH1106G display = Adafruit_SH1106G(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, 
 bool oled_begin()
 {
     bool ok = display.begin(SCREEN_ADDRESS, true);
+#if defined(WIRE_HAS_TIMEOUT)
+    // If the I2C bus ever locks up (motor noise, a loose OLED wire) the old Wire
+    // code waits forever: loop() freezes and every output stays as it was (buzzer
+    // on, a track still turning, no reaction to the phone). With a timeout the
+    // transfer is abandoned and the bus is reset instead.
+    Wire.setWireTimeout(10000, true);
+#endif
     display.clearDisplay();
     display.setTextSize(1);
     display.setTextColor(SH110X_WHITE);

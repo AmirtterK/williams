@@ -112,10 +112,16 @@ class ScanResult {
 /// Command lines sent to the tank (see comms.h on the Arduino).
 abstract final class Cmd {
   static String drive(int left, int right) => 'M,$left,$right\n';
+  /// Horn. A HOLD sound: send `horn(true)` about 5 times per second while the
+  /// button is held (the tank goes quiet 0.5 s after the last one by itself).
   static String horn(bool on) => 'H,${on ? 1 : 0}\n';
 
-  /// Play buzzer pattern 0..5 (see [kBuzzPatterns]).
+  /// Buzzer pattern 0..5 (see [kBuzzPatterns]). Also a HOLD sound: it loops
+  /// while it is repeated ~5 times per second, and stops 0.5 s after the last.
   static String buzz(int pattern) => 'B,$pattern\n';
+
+  /// Silence the buzzer right now.
+  static const String silence = 'X\n';
   static String emote(int index) => 'E,$index\n';
   static String mode(RobotMode m) => 'O,${m.index}\n';
   static String protection(bool on) => 'G,${on ? 1 : 0}\n';

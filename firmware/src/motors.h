@@ -49,14 +49,58 @@ void motors_begin()
 }
 
 // left / right in percent, -100 (full reverse) .. +100 (full forward)
-void motors_set(int left, int right)
+//
+// ramp = true : speeding up is limited to RAMP_PCT_PER_S, and a direction
+//               change goes through a full stop first (no current spikes).
+//               Slowing down and stopping are always instant.
+// ramp = false: the target is applied as is (timed turns of scan.h need that,
+//               their calibration assumes full speed from the first millisecond).
+static int ramp_l = 0;
+static int ramp_r = 0;
+static unsigned long ramp_ms = 0;
+
+static int ramp_toward(int cur, int target, int step)
+{
+    if (target == 0)
+        return 0;
+    if ((cur > 0 && target < 0) || (cur < 0 && target > 0))
+        return 0; // brake first, then climb the other way on the next pass
+    if (abs(target) <= abs(cur))
+        return target; // slowing down: immediately
+    int n = min(abs(cur) + step, abs(target));
+    return (target > 0) ? n : -n;
+}
+
+void motors_set(int left, int right, bool ramp = true)
 {
     left = constrain(left, -100, 100);
     right = constrain(right, -100, 100);
+
+    unsigned long now = millis();
+    unsigned long dt = now - ramp_ms;
+    int step = 0; // loop() runs much faster than 10 ms: only climb every 10 ms
+    if (dt >= 10)
+    {
+        if (dt > 100)
+            dt = 100;
+        step = (int)((unsigned long)RAMP_PCT_PER_S * dt / 1000UL);
+        if (step < 1)
+            step = 1;
+        ramp_ms = now;
+    }
+
+    if (ramp && RAMP_PCT_PER_S > 0)
+    {
+        left = ramp_toward(ramp_l, left, step);
+        right = ramp_toward(ramp_r, right, step);
+    }
+    ramp_l = left;
+    ramp_r = right;
+
     drive_motor(PIN_L_IN1, PIN_L_IN2, left, INVERT_LEFT);
     drive_motor(PIN_R_IN1, PIN_R_IN2, right, INVERT_RIGHT);
     motor_out_left = left;
     motor_out_right = right;
 }
 
-void motors_stop() { motors_set(0, 0); }
+void motors_stop() { motors_set(0, 0, false); }

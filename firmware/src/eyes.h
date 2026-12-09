@@ -145,8 +145,8 @@ void eyes_activity()
     eyes_last_activity = millis();
     if (eyes_asleep_flag)
     {
-        static const uint8_t wake[2] = {EMOTE_WAKEUP, EMOTE_CENTER};
-        eyes_play_sequence(wake, 2);
+        eyes_play(EMOTE_WAKEUP);
+        eyes_queue_emote(EMOTE_CENTER);
     }
 }
 
@@ -156,8 +156,8 @@ void eyes_begin()
     reset_eye_geometry();
     eyes_last_activity = millis();
     eyes_next_idle_blink = millis() + random(EYE_BLINK_MIN_MS, EYE_BLINK_MAX_MS);
-    static const uint8_t boot[2] = {EMOTE_WAKEUP, EMOTE_CENTER};
-    eyes_play_sequence(boot, 2);
+    eyes_play(EMOTE_WAKEUP);
+    eyes_queue_emote(EMOTE_CENTER);
 }
 
 // Call from loop() as often as possible. Draws at most one frame (~23 ms).

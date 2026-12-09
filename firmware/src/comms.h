@@ -41,7 +41,7 @@
 #include "scan.h"
 #include "autonomy.h"
 
-static char rx_buf[24];
+static char rx_buf[16]; // longest command is "M,-100,-100" (11 chars)
 static uint8_t rx_len = 0;
 static unsigned long tm_next_ms = 0;
 static bool out_scan = false; // result lines waiting for room in the TX buffer

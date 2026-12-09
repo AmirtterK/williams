@@ -291,7 +291,7 @@ static bool em_love(uint8_t s)
 // 12: round wide eyes with darting pupils
 static bool em_surprised(uint8_t s)
 {
-    static const int8_t look[5] = {-6, 6, -6, 6, 0};
+    static const int8_t look[5] PROGMEM = {-6, 6, -6, 6, 0};
     if (s < 8)
     {
         int r = 6 + s * 2;
@@ -309,7 +309,7 @@ static bool em_surprised(uint8_t s)
     }
     if (s < 13)
     {
-        int l = look[s - 8];
+        int l = (int8_t)pgm_read_byte(&look[s - 8]);
         display.clearDisplay();
         display.fillCircle(EYE_LX, EYE_Y, 20, WHITE_);
         display.fillCircle(EYE_RX, EYE_Y, 20, WHITE_);
@@ -406,8 +406,8 @@ static bool em_dizzy(uint8_t s)
 // 16: smooth glide left, right, up, down
 static bool em_glide(uint8_t s)
 {
-    static const int8_t tx[6] = {-14, 14, 0, 0, -10, 0};
-    static const int8_t ty[6] = {0, 0, -8, 8, 4, 0};
+    static const int8_t tx[6] PROGMEM = {-14, 14, 0, 0, -10, 0};
+    static const int8_t ty[6] PROGMEM = {0, 0, -8, 8, 4, 0};
     static int cx, cy;
     static uint8_t ti;
     if (s == 0)
@@ -418,11 +418,11 @@ static bool em_glide(uint8_t s)
     }
     if (ti >= 6)
         return true;
-    step_toward(cx, tx[ti], 2);
-    step_toward(cy, ty[ti], 2);
+    step_toward(cx, (int8_t)pgm_read_byte(&tx[ti]), 2);
+    step_toward(cy, (int8_t)pgm_read_byte(&ty[ti]), 2);
     eyes_at(cx, cy);
     show();
-    if (cx == tx[ti] && cy == ty[ti])
+    if (cx == (int8_t)pgm_read_byte(&tx[ti]) && cy == (int8_t)pgm_read_byte(&ty[ti]))
     {
         eyes_hold(250);
         ti++;
@@ -447,10 +447,10 @@ static void happy_eyes_draw(int dy)
 // 17: happy ^ ^ eyes with a little cat mouth, bouncing
 static bool em_bounce(uint8_t s)
 {
-    static const int8_t b[7] = {0, -3, -6, -3, 0, 2, 0};
+    static const int8_t b[7] PROGMEM = {0, -3, -6, -3, 0, 2, 0};
     if (s >= 21)
         return true;
-    int dy = b[s % 7];
+    int dy = (int8_t)pgm_read_byte(&b[s % 7]);
     display.clearDisplay();
     happy_eyes_draw(dy);
     int my = 48 + dy;
@@ -483,7 +483,7 @@ static bool em_stars(uint8_t s)
 // 19: flat half-lids and side glances
 static bool em_suspicious(uint8_t s)
 {
-    static const int8_t look[6] = {0, -10, -10, 10, 10, 0};
+    static const int8_t look[6] PROGMEM = {0, -10, -10, 10, 10, 0};
     if (s < 5)
     {
         eyes_at(0, 0);
@@ -495,7 +495,7 @@ static bool em_suspicious(uint8_t s)
     }
     if (s < 11)
     {
-        int l = look[s - 5];
+        int l = (int8_t)pgm_read_byte(&look[s - 5]);
         eyes_at(l, 0);
         display.fillRect(EYE_LX + l - 21, EYE_Y - 21, 42, 16, BLACK_);
         display.fillRect(EYE_RX + l - 21, EYE_Y - 21, 42, 16, BLACK_);
@@ -661,16 +661,16 @@ static bool em_scanner(uint8_t s)
 // 26: scrolling ECG line and a pulsing heart
 static bool em_heartbeat(uint8_t s)
 {
-    static const int8_t w[32] = {0, 0, 0, 0, 0, 0, -2, -3, -2, 0, 0, 0, 0, 0, 2, -22,
+    static const int8_t w[32] PROGMEM = {0, 0, 0, 0, 0, 0, -2, -3, -2, 0, 0, 0, 0, 0, 2, -22,
                                  20, 0, 0, 0, 0, 0, -3, -5, -6, -5, -3, 0, 0, 0, 0, 0};
     if (s >= 40)
         return true;
     int f = s * 2;
     display.clearDisplay();
-    int px = 0, py = 32 + w[f % 32];
+    int px = 0, py = 32 + (int8_t)pgm_read_byte(&w[f % 32]);
     for (int x = 1; x < SCREEN_WIDTH; x++)
     {
-        int y = 32 + w[(x + f) % 32];
+        int y = 32 + (int8_t)pgm_read_byte(&w[(x + f) % 32]);
         display.drawLine(px, py, x, y, WHITE_);
         px = x;
         py = y;
@@ -771,10 +771,10 @@ static bool em_kisses(uint8_t s)
 // 32: big eyes jumping with stars in the corners
 static bool em_excited(uint8_t s)
 {
-    static const int8_t jump[10] = {0, -6, -12, -6, 0, 0, -8, -14, -8, 0};
+    static const int8_t jump[10] PROGMEM = {0, -6, -12, -6, 0, 0, -8, -14, -8, 0};
     if (s >= 20)
         return true;
-    eyes_at(0, jump[s % 10], 46, 46);
+    eyes_at(0, (int8_t)pgm_read_byte(&jump[s % 10]), 46, 46);
     draw_star(8, 10, 4);
     draw_star(120, 10, 4);
     draw_star(10, 54, 3);

@@ -1,4 +1,4 @@
-﻿# Williams
+# Williams
 
 A Bluetooth-controlled tank robot: Arduino Nano firmware plus a Flutter phone app, in one repo.
 
@@ -12,7 +12,7 @@ Download `Williams.apk` from the [latest release](https://github.com/AmirtterK/w
 
 ## Hardware
 HC-05 on D0/D1, HC-SR04 on D2/D7, L293D on D3/D5/D6/D11, active buzzer on D8, SSD1306 OLED on A4/A5.
-The wiring diagrams are in [`firmware/`](firmware): `circuit-schema.ckt` (Cirkit Designer project), `williams_1.png` to `williams_3.png` and `breadboard_wiring_sketch.png`.
+The wiring diagram is in [`firmware/circuit/`](firmware/circuit): `williams-circuit.ckt` (Cirkit Designer project) plus PNG exports in plain, landscape and square layouts, each in light, dark and (plain only) transparent versions.
 
 ## Build
 - App: `cd app && flutter build apk --release`

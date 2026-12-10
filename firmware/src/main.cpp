@@ -39,6 +39,14 @@
 
 void setup()
 {
+    // This Nano starts at ~1/4 speed (about 4 MHz). The old firmware raised it with the
+    // clock prescaler, which is what made it fast and made Serial 9600 a real 9600 baud.
+    // Do it first, before anything that depends on timing (Serial, I2C, millis).
+    cli();
+    CLKPR = 0x80;
+    CLKPR = 0x01;
+    sei();
+
     comms_begin();
     motors_begin();
     buzzer_begin();

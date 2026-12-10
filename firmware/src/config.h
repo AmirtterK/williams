@@ -7,18 +7,21 @@
 
 // ---------------------------------------------------------------- Bluetooth
 // HC-05 data baud rate. Factory default is 9600.
-// The OLD firmware halved the CPU clock after Serial.begin(9600), which really
-// ran the port at ~4800 baud. If the app connects but the tank does not react,
-// your HC-05 may have been configured for 4800 -> change this to 4800.
+// main.cpp raises the Nano's clock prescaler first thing in setup(), so this is a real 9600.
+// If the app connects but the tank does not react, your HC-05 may be set to another
+// data baud (e.g. 38400) -> change this to match.
 #define BT_BAUD 9600UL
 
 // ---------------------------------------------------------------------- Pins
 // L293D motor driver. Both enable pins (EN1,2 / EN3,4) are wired to 5 V, so
 // speed and direction come from PWM on the four input pins only.
-#define PIN_L_IN1 10 // L293D 1A  (PWM)  left motor  forward
-#define PIN_L_IN2 11 // L293D 2A  (PWM)  left motor  backward
-#define PIN_R_IN1 9  // L293D 3A  (PWM)  right motor forward
-#define PIN_R_IN2 6  // L293D 4A  (PWM)  right motor backward
+// NOTE: the tracks are wired crosswise: the L293D channel the schematic calls 'left'
+// (D10/D11) drives the physical RIGHT track and vice versa. Forward/reverse were fine,
+// but steering was mirrored, so the logical left/right are swapped here.
+#define PIN_L_IN1 9  // L293D 3A  (PWM)  physical LEFT track  forward
+#define PIN_L_IN2 6  // L293D 4A  (PWM)  physical LEFT track  backward
+#define PIN_R_IN1 10 // L293D 1A  (PWM)  physical RIGHT track forward
+#define PIN_R_IN2 11 // L293D 2A  (PWM)  physical RIGHT track backward
 
 // HC-SR04 plugs straight into the breadboard columns of D2..D5 (no wires):
 // D2 and D5 are driven as its power pins, the sensor draws only ~15 mA.
@@ -88,10 +91,10 @@
 #define BUZZER_LOOP_GAP_MS 250 // silence between two repeats of a held pattern
 
 // ------------------------------------------------------------- Motor ramping
-// Speeding up is limited to this many percent per second (0 -> 100 % in ~0.3 s)
+// Speeding up is limited to this many percent per second (0 -> 100 % in ~0.12 s)
 // so the supply does not sag and the Nano does not brown out. Slowing down,
 // stopping and the safety governor are always instant. 0 = no ramp.
-#define RAMP_PCT_PER_S 350
+#define RAMP_PCT_PER_S 800
 
 // ---------------------------------------------------------------------- Eyes
 #define EYES_IDLE_BLINK true
